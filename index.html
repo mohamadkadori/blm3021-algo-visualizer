@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLM 3021 — Algorithm Analysis Interactive Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">Θ</div>
+          <div>
+            <div class="brand-title">AlgoStudio</div>
+            <div class="brand-sub">BLM 3021 Study Visualizer</div>
+          </div>
+        </div>
+        <button class="icon-btn mobile-only" id="closeSidebarBtn" title="Close Menu" aria-label="Close Menu">✕</button>
+      </div>
+
+      <div class="sidebar-search-wrap">
+        <input type="text" id="algoSearchInput" class="sidebar-search" placeholder="Search algorithms, midterm Qs..." autocomplete="off" />
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav" aria-label="Algorithm Modules">
+        <!-- Populated dynamically from module registry -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary btn-full" id="openCheatSheetBtn">
+          <span>📘</span> Exam Formula Cheat Sheet
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="openSidebarBtn" title="Open Menu" aria-label="Open Menu">☰</button>
+          <div class="algo-heading">
+            <div class="algo-breadcrumb" id="algoBreadcrumb">Section 1 · Foundations</div>
+            <h1 class="algo-title" id="algoTitle">Loading...</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="complexity-pills" id="complexityPills"></div>
+          <button class="btn btn-amber" id="openLikelyBtn" title="Jump to Likely Final Exam Questions">
+            🎯 Likely Questions
+          </button>
+          <button class="btn" id="openGuideBtn" title="Open Full Study Guide">
+            📖 Study Guide
+          </button>
+          <button class="icon-btn" id="toggleInspectorBtn" title="Toggle Code & Notes Panel (I)">
+            <span class="btn-label-sm">Code & Notes</span>
+          </button>
+          <button class="icon-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme">☀️ / 🌙</button>
+        </div>
+      </header>
+
+      <!-- Workspace Grid -->
+      <main class="workspace" id="workspace">
+        <!-- Stage Column -->
+        <section class="stage-column">
+          <!-- Controls & Inputs Panel -->
+          <div class="card controls-card" id="moduleControls">
+            <!-- Algorithm-specific presets and custom inputs injected here -->
+          </div>
+
+          <!-- Playback Transport Bar -->
+          <div class="card playback-bar" id="playbackBar">
+            <div class="playback-buttons">
+              <button class="pb-btn" id="btnReset" title="Reset (R)">⏮</button>
+              <button class="pb-btn" id="btnPrev" title="Step Backward (←)">◀</button>
+              <button class="pb-btn pb-play" id="btnPlay" title="Play / Pause (Space)">▶ Play</button>
+              <button class="pb-btn" id="btnNext" title="Step Forward (→)">▶</button>
+              <button class="pb-btn" id="btnEnd" title="Jump to End (E)">⏭</button>
+            </div>
+
+            <div class="playback-scrubber">
+              <input type="range" id="stepSlider" min="0" max="0" value="0" />
+              <div class="step-counter" id="stepCounter">Step 0 / 0</div>
+            </div>
+
+            <div class="playback-speed">
+              <label for="speedSelect">Speed</label>
+              <select id="speedSelect">
+                <option value="1400">0.5×</option>
+                <option value="850" selected>1×</option>
+                <option value="450">2×</option>
+                <option value="200">4×</option>
+                <option value="75">8×</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Live Telemetry Strip -->
+          <div class="metrics-strip" id="metricsStrip"></div>
+
+          <!-- Live Step Narration Banner -->
+          <div class="narration-banner" id="narrationBanner">
+            <div class="narration-badge" id="narrationBadge">READY</div>
+            <div class="narration-text" id="narrationText">Select a preset or press Play to begin stepping through the algorithm.</div>
+          </div>
+
+          <!-- Interactive Canvas / Visual Stage -->
+          <div class="card visual-stage" id="visualStage">
+            <!-- Rendered by active module -->
+          </div>
+        </section>
+
+        <!-- Right Inspector Column: Code, Formulas & Exam Notes -->
+        <aside class="inspector-column" id="inspectorColumn">
+          <div class="card inspector-card">
+            <div class="inspector-tabs">
+              <button class="tab-btn active" data-tab="code">Code & Trace</button>
+              <button class="tab-btn" data-tab="notes">Formulas & Exam Tips</button>
+              <button class="tab-btn" data-tab="history">Step Log</button>
+            </div>
+
+            <div class="inspector-pane active" id="pane-code">
+              <div class="code-meta" id="codeMeta">Pseudocode / C Reference</div>
+              <pre class="code-block" id="codeBlock"></pre>
+            </div>
+
+            <div class="inspector-pane" id="pane-notes">
+              <div class="notes-content" id="notesContent"></div>
+            </div>
+
+            <div class="inspector-pane" id="pane-history">
+              <div class="step-log" id="stepLog"></div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <!-- Global Exam Cheat Sheet Modal -->
+  <div class="modal-backdrop hidden" id="cheatSheetModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2>BLM 3021 — Algorithm Analysis Quick Reference</h2>
+          <p class="muted">Essential recurrences, complexities, formulas, and exam traps from your study guide</p>
+        </div>
+        <button class="icon-btn" id="closeCheatSheetBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body cheat-grid">
+        <div class="cheat-section">
+          <h3>Asymptotic Growth & Summations</h3>
+          <p class="mono-pill">O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ) &lt; O(n!)</p>
+          <ul>
+            <li><code>∑(i=1..n) i = n(n+1)/2 ∈ Θ(n²)</code></li>
+            <li><code>∑(i=1..n) i² = n(n+1)(2n+1)/6 ∈ Θ(n³)</code></li>
+            <li><code>∑(i=0..n) 2ⁱ = 2ⁿ⁺¹ - 1</code></li>
+          </ul>
+          <h4>Master Theorem: <code>T(n) = aT(n/b) + Θ(nᵈ)</code></h4>
+          <ul>
+            <li><code>a &lt; bᵈ</code> → <code>Θ(nᵈ)</code></li>
+            <li><code>a = bᵈ</code> → <code>Θ(nᵈ log n)</code></li>
+            <li><code>a &gt; bᵈ</code> → <code>Θ(n^(log_b a))</code></li>
+          </ul>
+        </div>
+
+        <div class="cheat-section">
+          <h3>Amortized Analysis</h3>
+          <ul>
+            <li><strong>Not average-case!</strong> Worst-case average over any sequence of <em>n</em> ops.</li>
+            <li><strong>Dynamic Array (doubling):</strong> Total &lt; 3n → <strong>O(1)</strong> amortized.</li>
+            <li><strong>k-bit Binary Counter:</strong> Total flips ≤ 2n → <strong>O(1)</strong> amortized.</li>
+            <li><strong>Augmented Stack (MULTIPOP):</strong> Each item pushed once, popped ≤ once → <strong>O(1)</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="cheat-section">
+          <h3>Dynamic Programming Recurrences</h3>
+          <ul>
+            <li><strong>Coin Change:</strong> <code>dp[x] = min(1 + dp[x - c])</code> — O(A·|C|)</li>
+            <li><strong>0-1 Knapsack:</strong> <code>P[i][w] = max(P[i-1][w], vᵢ + P[i-1][w - wᵢ])</code> — O(nW)</li>
+            <li><strong>Edit Distance:</strong> match → diag; else <code>1 + min(up, left, diag)</code> — O(nm)</li>
+            <li><strong>LCS:</strong> match → <code>diag + 1</code>; else <code>max(up, left)</code> — O(nm)</li>
+            <li><strong>Matrix Chain:</strong> <code>M[i][j] = min(M[i][k] + M[k+1][j] + dᵢ₋₁dₖdⱼ)</code> — O(n³)</li>
+          </ul>
+        </div>
+
+        <div class="cheat-section">
+          <h3>Hashing & Balanced Trees</h3>
+          <ul>
+            <li><strong>Rehashing size:</strong> Smallest prime ≥ <code>2·M_old</code> (e.g., 5 → 11).</li>
+            <li><strong>Open Addressing Delete:</strong> Must use <code>DELETED</code> tombstone!</li>
+            <li><strong>Robin Hood:</strong> Swap if <code>new_PSL &gt; existing_PSL</code>.</li>
+            <li><strong>Expected Probes:</strong> Unsuccessful <code>1/(1-α)</code>; Chaining <code>1 + α</code>.</li>
+            <li><strong>AVL BF:</strong> <code>h(left) - h(right) ∈ {-1, 0, +1}</code>. LL→R, RR→L, LR→L+R, RL→R+L.</li>
+            <li><strong>Red-Black:</strong> Root black, NULL black, no Red-Red, equal black-height.</li>
+          </ul>
+        </div>
+
+        <div class="cheat-section">
+          <h3>Graphs, Backtracking, Strings</h3>
+          <ul>
+            <li><strong>BFS:</strong> Queue, unweighted shortest path (Tree + Cross edges).</li>
+            <li><strong>DFS:</strong> Stack/Recursion (Tree + Back edges).</li>
+            <li><strong>Dijkstra:</strong> Greedy + Min-Heap, <strong>non-negative weights</strong>, O((V+E)log V).</li>
+            <li><strong>Floyd-Warshall:</strong> <code>d[i][j] = min(d[i][j], d[i][k]+d[k][j])</code>, O(V³).</li>
+            <li><strong>N-Queens Safe:</strong> <code>q[i] != col</code> and <code>|q[i]-col| != |i-row|</code>.</li>
+            <li><strong>Boyer-Moore:</strong> Right-to-left; <code>skip = max(1, j - table[text[i+j]])</code>.</li>
+          </ul>
+        </div>
+
+        <div class="cheat-section">
+          <h3>Complexity Classes</h3>
+          <ul>
+            <li><strong>P:</strong> Solvable in polynomial time (Sorting, Dijkstra, MST).</li>
+            <li><strong>NP:</strong> Verifiable in polynomial time (Sudoku, TSP decision, SAT).</li>
+            <li><strong>NP-Hard:</strong> At least as hard as every problem in NP (TSP opt, Halting).</li>
+            <li><strong>NP-Complete:</strong> Both in NP and NP-Hard (SAT, 3-SAT, Clique, Subset Sum).</li>
+          </ul>
+          <p class="muted" style="margin-top:8px">Shortcuts: <kbd>Space</kbd> Play/Pause · <kbd>←</kbd>/<kbd>→</kbd> Step · <kbd>R</kbd> Reset · <kbd>E</kbd> End</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (standard tags so file:// and http:// both work seamlessly) -->
+  <script src="js/core.js?v=3"></script>
+  <script src="js/flowcharts.js?v=3"></script>
+  <script src="js/mod_basics.js?v=3"></script>
+  <script src="js/mod_dp.js?v=3"></script>
+  <script src="js/mod_hashing.js?v=3"></script>
+  <script src="js/mod_trees.js?v=3"></script>
+  <script src="js/mod_graphs.js?v=3"></script>
+  <script src="js/mod_search_np.js?v=3"></script>
+  <script src="js/mod_likely_questions.js?v=3"></script>
+  <script src="js/mod_study_guide.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
+</body>
+</html>
